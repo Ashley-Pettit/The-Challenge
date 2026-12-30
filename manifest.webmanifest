@@ -1,0 +1,16 @@
+{
+  "name": "The Challenge: Tic Tac Toe",
+  "short_name": "The Challenge",
+  "description": "Win or draw five games in a row. Sounds easy.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#111018",
+  "background_color": "#111018",
+  "lang": "en-AU",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
