@@ -1,0 +1,48 @@
+name: Publish the game
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci --no-audit --no-fund
+
+      - run: npm run build
+        env:
+          APP_VERSION: ${{ github.sha }}
+
+      # GitHub Pages serves whatever is on the gh-pages branch
+      - name: Put the built game on gh-pages
+        run: |
+          cp dist/index.html dist/404.html
+          touch dist/.nojekyll
+          git fetch origin gh-pages
+          git worktree add -B gh-pages ../live origin/gh-pages
+          cd ../live
+          git rm -rqf .
+          cp -a "$GITHUB_WORKSPACE/dist/." .
+          git add -A
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git diff --cached --quiet || git commit -qm "Publish ${GITHUB_SHA::7}"
+          git push origin gh-pages

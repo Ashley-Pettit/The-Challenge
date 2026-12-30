@@ -1,27 +1,31 @@
 # 🏆 The Challenge
 
-Think you're good at Tic Tac Toe? Win or draw 10 games in a row against The Boss and prove it.
+Think you're good at tic tac toe? Win or draw 5 games in a row and your name goes in the Hall of Fame. Sounds easy.
 
-[![A finished round, with three red X squares in a row](Images/tictactoegameplay2.png)](https://ashley-pettit.github.io/The-Challenge/)
+[![The Challenge on a computer and a phone](public/share.jpg)](https://ashley-pettit.github.io/The-Challenge/)
 
 ## Play it
 
 There's nothing to install. [**Play now**](https://ashley-pettit.github.io/The-Challenge/)
 
-1. Press **Take the challenge**. It rolls to see who goes first.
-2. Don't lose.
-3. Do that 10 times in a row.
+1. Press **Accept challenge**. A dice roll decides who goes first.
+2. Win or draw. One loss and your streak is gone.
+3. Do that 5 times in a row and add your name to the Hall of Fame.
+
+Just want a normal game? Press **or play a regular game** for easy, intermediate, hard or two players.
+
+**Put it on your phone:** open the game, then press **Add to phone** at the bottom.
 
 ## Can't win? Ask Claude
 
 Paste one of these into [Claude](https://claude.ai) (or another AI):
 
 - "Teach me how to never lose at tic tac toe, in five simple rules."
-- "Read https://github.com/Ashley-Pettit/The-Challenge and tell me how to survive 10 games."
+- "Read https://github.com/Ashley-Pettit/The-Challenge and tell me how to survive 5 games."
 
 ## The other versions
 
-- [TicTacToe](https://ashley-pettit.github.io/TicTacToe/): the original, with easier levels and two players
+- [TicTacToe](https://ashley-pettit.github.io/TicTacToe/): the original
 - [The Boss](https://ashley-pettit.github.io/The-Boss/): win or draw 5 in a row against the hardest computer player
 
 ---
@@ -30,60 +34,36 @@ Paste one of these into [Claude](https://claude.ai) (or another AI):
 
 > **Spoiler alert:** this explains how the computer plays. Have a game first!
 
-Built in JavaScript and jQuery. It's a spin-off of the original [TicTacToe](https://github.com/Ashley-Pettit/TicTacToe), so these notes cover all of the computer players, not just The Boss.
+## Yes, it cheats
 
-## How the computer players work
+The first two rounds are fair. From round 3, once the board is filling up, the computer might:
 
-### The beginner AI is designed to play very simply
+- play twice in one turn
+- turn one of your squares into its own
 
-It will first check to see if there is any free cell on the board that will cause it to win. If there is such a cell the computer will take this cell.
+If you lose, you get a "replay" that isn't always what happened, with some helpful advice about where you went wrong.
 
-If there is no winning cell available the computer runs playRandomly() which generates a random number from 0-8 to determine where it should play. It will then check if this cell is free. If it is it will play there. If not it will continue while findingFreeCell === True
+There's one secret way to make it play fair. It's in the code.
 
-### The intermediate AI is slightly smarter and a touch tricky to beat
+## The normal computer players
 
-The computer first plays as the beginner AI would. Again it first checks if it can win as the first step.
+- **Easy** mostly plays at random.
+- **Intermediate** takes a win, blocks yours, then goes for the centre and corners.
+- **Hard** checks every possible game with minimax, so the best you can do is draw.
 
-The difference between intermediate and beginner is that the intermediate AI will check if the player is going to be able to win next turn. It does this by pretending it is the player via the function changePlayer() and then playing as the player in every cell via a for loop. If any cell would trigger checkForWin() returns true then the id of that cell is stored in an object called app. The computer then plays in this cell to avoid the player from winning.
+All of them live in [`src/hooks/useGameLogic.ts`](src/hooks/useGameLogic.ts).
 
-*Big spoiler - This means the only way to beat the intermediate computer is via setting up what I called a "two way win" where the player can win in two places in the following turn*  
+## Run it on your computer
 
-### The Boss AI
+You need [Node.js](https://nodejs.org).
 
-The boss AI is actually broken down into two totally separate code sections. As many people know to win TicTacToe as the 2nd player is virtually impossible. Thus when playing second you should simply aim to draw.
+```sh
+git clone https://github.com/Ashley-Pettit/The-Challenge.git
+cd The-Challenge
+npm install
+npm run dev
+```
 
-That is exactly what this computer does when playing 2nd. It plays 'defensively' and simply aims to draw if not win the game. The boss cannot lose as TicTacToe is a simple game where if both players play perfectly its always a draw.  
+Built with React, TypeScript, Vite and Tailwind. The Hall of Fame names are kept in a small Supabase database. Every change to `main` goes live by itself.
 
-This is in contrast to when the computer plays first. When it plays first it plays "Aggressively". A perfect player will still tie however, the computer is designed to use weighted plays and to setup "Two way wins" that will often cause a player error and a computer victory.
-
-### The Cheating AI
-
-The cheating AI was difficult to program and was my last thing to add to the program. It's simply for fun or to annoy your friends by pretending they didn't see somewhere the computer could win!
-
-Its logic is rather complicated. It's pretty hard coded however, this was by design as I wanted it to 'cheat' very subtly such that it wasn't too obvious the computer was cheating.
-
-One of the core logic pieces to the Cheating AI is that it looks to see if the player is going to be able to setup a "two way win" in the following turn. If it sees this happening it will play twice in a row very quickly and win the game. (Cheeky devil!).
-
-This however, only happens after turn > 5 and thus it is possible to beat the cheating AI! I could have made it impossible yet it made it far too obvious the AI was cheating. Also it's quite funny what happens if the player actually "wins." Spoiler > even winning you won't win. The computer will take every cell and give you an annoying taunt via an alert box declaring it wins rather than you do.
-
-## Challenges
-
-Initially many DOM elements would overlap. This was overcome by appending or prepending elements and containing them in the one 'container' div. I did look into bootstrap however, I decided it wasn't necessary.
-
-Initially I had around 15 event listeners! This was cut down massively by attaching the listener to the parent object and then using JQuery target.id to work out which child was selected.  
-
-Determining how the AI would play was initially easy however, the computer was far too easy and predictable. In the first design the computer played via a for loop play 0-8. As you'd expect the computer was so boring that it played cells in sequence 0-8.
-
-This was overcome initially via simply a Math.random. I then looked to improve on this used weighted plays via a function called getRandomMove(). This function takes in an array and returns a random element of the array. This allows for weighting and inputting only 'safe' cells which would later be used for the advanced 'aggressive' AI.  
-
-Other improvements were mainly just around trying to keep the code DRY. One example was playRandomly(). This code used to run in each computer. I found it was much easier to extract this into a function and have the computer simply call playRandomly() if it can't win or draw.
-
-## Things I'm proud of in the solution
-
-I really like the solution of how to make the beginner or intermediate computer play. The code for the easy or intermediate AI is actually very short. I quite liked the solution of using the checkForWin() function to see if a win was coming and to take it or to block it.
-
-Initially the checkForWin() function was only designed to actually check to see if someone had won!
-
-The solution should now display well in the vast majority of resolutions! This took a while
-
-I also do like how the checkForWin() function works. I initially was planning on hard coding the 8 win scenarios however, it was much more efficient to run 3 loops that simply check for Row/Col/Diag win. For each the logic is actually very simple with an example being for row i, i+3, i+6 must be a win. Where i=0, 1, or 2.
+The original version, in JavaScript and jQuery, is still in this repo's history.
