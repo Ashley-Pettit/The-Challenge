@@ -1,8 +1,8 @@
-# The Challenge
+# 🏆 The Challenge
 
 Think you're good at Tic Tac Toe? Win or draw 10 games in a row against The Boss and prove it.
 
-![The game being played](https://raw.githubusercontent.com/Ashley-Pettit/TicTacToe/master/Images/tictactoegameplay1.png)
+[![A finished round, with three red X squares in a row](Images/tictactoegameplay2.png)](https://ashley-pettit.github.io/The-Challenge/)
 
 ## Play it
 
